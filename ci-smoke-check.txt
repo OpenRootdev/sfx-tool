@@ -1,0 +1,1 @@
+Temporary smoke check for branch and pull-request mechanics. Safe to delete.
