@@ -12,8 +12,10 @@ export function loadAudio(file) {
   if (!fs.existsSync(file)) throw new Error(`audio file not found: ${file}`);
   let out = null;
   if (/\.wav$/i.test(file)) {
-    const { sr, channels } = decodeWav(fs.readFileSync(file));
-    if (sr === SR && channels.length) out = channels.length === 1 ? [channels[0], channels[0]] : channels.slice(0, 2);
+    try {
+      const { sr, channels } = decodeWav(fs.readFileSync(file));
+      if (sr === SR && channels.length) out = channels.length === 1 ? [channels[0], channels[0]] : channels.slice(0, 2);
+    } catch { out = null; } // an unsupported sample format falls through to ffmpeg below
   }
   if (!out) {
     const r = spawnSync("ffmpeg", ["-v", "error", "-i", file, "-vn", "-f", "f32le", "-ac", "2", "-ar", String(SR), "-"],
